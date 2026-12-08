@@ -19,3 +19,28 @@ jobs:
       upload-artifact: true
       upload-tag: ${{ github.ref_name }}
       publish-update-metadata: ${{ github.repository == 'rustdesk/rustdesk' }}
+
+  artspectro-renomear:
+    needs: [run-flutter-tag-build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Renomear instaladores e a release
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          R="$GITHUB_REPOSITORY"
+          for a in $(gh release view "$TAG" -R "$R" --json assets --jq '.assets[].name' | grep '^rustdesk-' || true); do
+            novo="ArtspectroRemote-${a#rustdesk-}"
+            gh release download "$TAG" -R "$R" -p "$a"
+            mv "$a" "$novo"
+            gh release upload "$TAG" -R "$R" "$novo" --clobber
+            gh release delete-asset "$TAG" "$a" -R "$R" -y
+          done
+          gh release edit "$TAG" -R "$R" --title "Artspectro Remote ($TAG)" \
+            --notes "Instaladores do Artspectro Remote. Como instalar: https://github.com/$R#instalar"

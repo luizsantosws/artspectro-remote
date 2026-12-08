@@ -49,6 +49,40 @@ for arq in (nightly, WF / "flutter-tag.yml"):
         sys.exit(f"ERRO: não consegui dar permissão em {arq.name}")
     arq.write_text(tx)
 
+# Ao fim da compilação: instaladores com o nome da marca e release com título da Artspectro.
+JOB_RENOMEAR = """
+  artspectro-renomear:
+    needs: [__CHAMADOR__]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: __TAG__
+    steps:
+      - name: Renomear instaladores e a release
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          R="$GITHUB_REPOSITORY"
+          for a in $(gh release view "$TAG" -R "$R" --json assets --jq '.assets[].name' | grep '^rustdesk-' || true); do
+            novo="ArtspectroRemote-${a#rustdesk-}"
+            gh release download "$TAG" -R "$R" -p "$a"
+            mv "$a" "$novo"
+            gh release upload "$TAG" -R "$R" "$novo" --clobber
+            gh release delete-asset "$TAG" "$a" -R "$R" -y
+          done
+          gh release edit "$TAG" -R "$R" --title "Artspectro Remote ($TAG)" \\
+            --notes "Instaladores do Artspectro Remote. Como instalar: https://github.com/$R#instalar"
+"""
+for arq, chamador, tag in ((nightly, "run-flutter-nightly-build", "nightly"),
+                           (WF / "flutter-tag.yml", "run-flutter-tag-build", "${{ github.ref_name }}")):
+    tx = arq.read_text()
+    if "artspectro-renomear:" not in tx:
+        tx = tx.rstrip("\n") + "\n" + JOB_RENOMEAR.replace("__CHAMADOR__", chamador).replace("__TAG__", tag)
+        arq.write_text(tx)
+
 p = WF / "flutter-build.yml"
 t = p.read_text()
 

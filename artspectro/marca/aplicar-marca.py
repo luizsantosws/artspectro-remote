@@ -25,12 +25,10 @@ def trocar(rel: str, pares: list[tuple[str, str]]) -> None:
     txt = arq.read_text(encoding="utf-8")
     novo = txt
     for antigo, atual in pares:
-        if atual in novo:
-            continue  # já aplicado
-        if antigo not in novo:
+        if antigo in novo:
+            novo = novo.replace(antigo, atual)
+        elif atual not in novo:
             erros.append(f"{rel}: trecho não encontrado: {antigo[:70]!r}")
-            continue
-        novo = novo.replace(antigo, atual)
     if novo != txt:
         arq.write_text(novo, encoding="utf-8")
         print("marca:", rel)
@@ -81,6 +79,53 @@ trocar("flutter/macos/Runner/Configs/AppInfo.xcconfig", [
 trocar("build.py", [
     ("./build/macos/Build/Products/Release/RustDesk.app/Contents/MacOS/')",
      f"./build/macos/Build/Products/Release/{APP}.app/Contents/MacOS/')"),
+])
+
+# 2b) Textos e links das telas: tudo aponta para a Artspectro. O aviso de copyright do RustDesk
+#     na tela "Sobre" FICA (AGPL-3.0, seção 5: avisos legais apropriados), com a Artspectro antes.
+SITE = "https://artspectro.com.br"
+DOWNLOAD = "https://github.com/luizsantosws/artspectro-remote/releases/latest"
+trocar("flutter/lib/common.dart", [
+    ("if (bind.mainGetBuildinOption(key: \"hide-powered-by-me\") == 'Y') {",
+     "if (true || bind.mainGetBuildinOption(key: \"hide-powered-by-me\") == 'Y') {"),
+    ("launchUrl(Uri.parse('https://rustdesk.com'));", f"launchUrl(Uri.parse('{SITE}'));"),
+])
+trocar("flutter/lib/desktop/pages/connection_page.dart", [
+    ('const url = "https://rustdesk.com/pricing";', f'const url = "{DOWNLOAD}";'),
+])
+trocar("flutter/lib/desktop/pages/desktop_home_page.dart", [
+    ("Uri.parse('https://rustdesk.com/download');", f"Uri.parse('{DOWNLOAD}');"),
+])
+trocar("flutter/lib/desktop/pages/install_page.dart", [
+    ("'https://rustdesk.com/privacy.html'),", f"'{SITE}'),"),
+    ("message: 'https://rustdesk.com/privacy.html',", f"message: '{SITE}',"),
+])
+trocar("flutter/lib/desktop/pages/desktop_setting_page.dart", [
+    ("launchUrlString('https://rustdesk.com/privacy.html');", f"launchUrlString('{SITE}');"),
+    ("launchUrlString('https://rustdesk.com');", f"launchUrlString('{SITE}');"),
+    ("'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\\n$license',",
+     f"'{NOME} · Artspectro®\\nBaseado no RustDesk (AGPL-3.0) · Copyright © ${{DateTime.now().toString().substring(0, 4)}} Purslane Tech Pte. Ltd.\\n$license',"),
+])
+trocar("flutter/lib/desktop/widgets/tabbar_widget.dart", [
+    ('child: const Text(\n                              "RustDesk",',
+     f'child: const Text(\n                              "{NOME}",'),
+])
+trocar("flutter/lib/mobile/pages/connection_page.dart", [
+    ("final url = 'https://rustdesk.com/download';", f"final url = '{DOWNLOAD}';"),
+])
+trocar("flutter/lib/mobile/pages/settings_page.dart", [
+    ("const url = 'https://rustdesk.com/';\n", f"const url = '{SITE}';\n"),
+    ("launchUrlString('https://rustdesk.com/privacy.html'),", f"launchUrlString('{SITE}'),"),
+    ("              const url = 'https://rustdesk.com/';", f"              const url = '{SITE}';"),
+])
+_arq = RAIZ / "flutter/lib/mobile/pages/settings_page.dart"
+_t = _arq.read_text(encoding="utf-8")
+if "Text('rustdesk.com'," in _t:
+    _arq.write_text(_t.replace("Text('rustdesk.com',", "Text('artspectro.com.br',"), encoding="utf-8")
+    print("marca: flutter/lib/mobile/pages/settings_page.dart (rótulos do site)")
+trocar("flutter/linux/my_application.cc", [
+    ('gtk_header_bar_set_title(header_bar, "rustdesk");', f'gtk_header_bar_set_title(header_bar, "{NOME}");'),
+    ('gtk_window_set_title(window, "rustdesk");', f'gtk_window_set_title(window, "{NOME}");'),
 ])
 
 # 3) Ícones e logo gerados por gerar-icones.py
