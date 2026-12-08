@@ -39,7 +39,15 @@ nightly = WF / "flutter-nightly.yml"
 t = nightly.read_text()
 t = re.sub(r"  schedule:\n(    .*\n)+", "", t)  # sem build diário automático
 t = t.replace("name: Flutter Nightly Build", "name: \"Artspectro Remote: compilar\"")
-nightly.write_text(t)
+# O repo novo dá só leitura ao GITHUB_TOKEN; os jobs publicam na release (contents: write).
+for arq in (nightly, WF / "flutter-tag.yml"):
+    tx = t if arq == nightly else arq.read_text()
+    if "    permissions:\n      contents: write\n" not in tx:
+        tx = re.sub(r"(\n  [a-z-]+:\n)(    uses: \./\.github/workflows/flutter-build\.yml)",
+                    r"\1    permissions:\n      contents: write\n\2", tx, count=1)
+    if "contents: write" not in tx:
+        sys.exit(f"ERRO: não consegui dar permissão em {arq.name}")
+    arq.write_text(tx)
 
 p = WF / "flutter-build.yml"
 t = p.read_text()
