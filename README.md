@@ -31,32 +31,6 @@ Os instaladores ainda não têm assinatura de código paga, então o sistema avi
   (o próprio programa mostra o caminho).
 - **Android:** ao abrir, ative o serviço de acessibilidade e a captura de tela que o app pede.
 
-## Para quem desenvolve
-
-A marca é aplicada por scripts, para dar para atualizar o código-base quando sai versão nova:
-
-```
-artspectro-remote/
-├── artspectro/                 o que é da Artspectro
-│   ├── marca/                  marca.conf (nome, servidor, chave pública), gerar-icones.py, aplicar-marca.py
-│   │   ├── fonte/              logo original
-│   │   └── gerado/             ícones prontos, nos mesmos caminhos do repositório
-│   ├── ops/                    ajustar-workflows.py (compilação), atualizar-upstream.sh
-│   └── docs/                   logo
-├── .github/workflows/          compilação no GitHub Actions (Windows, macOS, Android, Linux)
-├── libs/hbb_common/            leva o servidor e a chave pública
-├── flutter/                    interface (telas, ícones)
-├── src/  libs/  res/           núcleo (Rust)
-├── LICENCE                     AGPL-3.0
-└── README.md                   este arquivo
-```
-
-- Nome interno `ArtspectroRemote`; Android `br.com.artspectro.remote`.
-- Compilar: Actions → **Artspectro Remote: compilar** → *Run workflow*. Os instaladores vão para a
-  release `nightly`. Uma tag `x.y.z` gera uma release com esse nome.
-- Limite conhecido: no Linux o nome interno do binário e do serviço continua o do código-base
-  (`rustdesk`), porque o pacote `.deb` depende dele.
-
 ## Licença
 
 Distribuído sob a [AGPL-3.0](LICENCE). O Artspectro Remote é baseado no
