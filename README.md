@@ -1,3 +1,12 @@
+<!-- artspectro -->
+<p align="center"><img src="artspectro/docs/logo.png" alt="Artspectro Remote" width="96"></p>
+
+> **Artspectro Remote** é o RustDesk com a marca Artspectro e o servidor da Artspectro já configurado.
+> **Para instalar e para saber o que mudou: [artspectro/README.md](artspectro/README.md).**
+> Abaixo segue o README original do RustDesk.
+
+<!-- /artspectro -->
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •

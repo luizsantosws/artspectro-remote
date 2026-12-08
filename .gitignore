@@ -61,3 +61,13 @@ flutter/web/
 # Local git worktrees
 .worktrees/
 flutter/*.sh
+
+# --- Artspectro: segredos e dados do servidor (nunca no git) ---
+artspectro/servidor/.env
+artspectro/servidor/data/
+artspectro/segredos/
+*.jks
+# imagens da marca (o upstream ignora *png fora do que já versiona)
+!flutter/assets/icon.png
+!flutter/assets/logo.png
+!artspectro/**/*.png
