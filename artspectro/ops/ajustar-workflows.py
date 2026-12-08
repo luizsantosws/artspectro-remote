@@ -38,6 +38,7 @@ for nome in APAGAR:
 nightly = WF / "flutter-nightly.yml"
 t = nightly.read_text()
 t = re.sub(r"  schedule:\n(    .*\n)+", "", t)  # sem build diário automático
+t = t.replace("name: Flutter Nightly Build", "name: \"Artspectro Remote: compilar\"")
 nightly.write_text(t)
 
 p = WF / "flutter-build.yml"

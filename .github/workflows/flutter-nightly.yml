@@ -1,4 +1,4 @@
-name: Flutter Nightly Build
+name: "Artspectro Remote: compilar"
 
 on:
   workflow_dispatch:

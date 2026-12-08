@@ -51,7 +51,7 @@ artspectro-remote/
 - Nome interno `ArtspectroRemote` (no Linux continua `RustDesk`, porque o pacote `.deb` e o serviço
   dependem do binário se chamar `rustdesk`); Android `br.com.artspectro.remote`.
 - A atualização automática do RustDesk fica desligada: as versões novas saem por aqui.
-- Compilar: Actions → **Flutter Nightly Build** → *Run workflow*. Os arquivos vão para a release `nightly`.
+- Compilar: Actions → **Artspectro Remote: compilar** → *Run workflow*. Os arquivos vão para a release `nightly`.
 
 ## Licença e código-fonte
 
